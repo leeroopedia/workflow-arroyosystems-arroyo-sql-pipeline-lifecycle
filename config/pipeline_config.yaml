@@ -1,0 +1,33 @@
+# Pipeline Configuration
+# =====================
+# Default configuration for the SQL pipeline lifecycle demonstration.
+# Override any setting via CLI arguments or by creating a custom config file.
+
+# Pipeline name
+name: "demo_pipeline"
+
+# SQL query defining the pipeline logic.
+# This example aggregates taxi ride data using a 1-minute tumbling window.
+query: |
+  INSERT INTO output_sink
+  SELECT
+      window_start,
+      window_end,
+      vendor_id,
+      COUNT(*) as trip_count,
+      AVG(total_amount) as avg_amount
+  FROM TUMBLE(taxi_rides, interval '1 minute')
+  WHERE total_amount > 0
+  GROUP BY window_start, window_end, vendor_id
+
+# Number of parallel subtasks per operator.
+# Higher values increase throughput but require more worker slots.
+parallelism: 2
+
+# Milliseconds between periodic checkpoints.
+# Lower values improve recovery time but increase overhead.
+checkpoint_interval_ms: 10000
+
+# Maximum simulation ticks for the Running state.
+# Each tick represents 200ms of simulated time.
+max_running_ticks: 100
